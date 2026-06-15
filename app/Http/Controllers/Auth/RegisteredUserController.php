@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\UserModel;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -32,15 +32,19 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'npm' => ['required', 'string', 'max:255', 'unique:'.UserModel::class],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.UserModel::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
+        $user = UserModel::create([
             'name' => $request->name,
+            'npm' => $request->npm,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'kelas_id' => \App\Models\Kelas::first()->id ?? 1,
         ]);
+        $user->assignRole('mahasiswa');
 
         event(new Registered($user));
 
